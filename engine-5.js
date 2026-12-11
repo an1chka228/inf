@@ -1,0 +1,7 @@
+
+(()=>{const $=s=>document.querySelector(s),c=$('#livingCanvas'),x=c.getContext('2d');let a=[],down=false,px=0,py=0;
+function resize(){let r=c.getBoundingClientRect();c.width=Math.max(1,r.width);c.height=Math.max(1,r.height)}new ResizeObserver(resize).observe(c);resize();
+function emit(X,Y,N){for(let i=0;i<N;i++){let t=Math.random()*6.28,v=Math.random()*5;a.push({x:X,y:Y,u:Math.cos(t)*v,v:Math.sin(t)*v,life:60+Math.random()*100,h:Math.random()*65})}}
+function point(e){let r=c.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top}
+c.onpointerdown=e=>{point(e);down=true;c.setPointerCapture(e.pointerId);emit(px,py,45)};c.onpointermove=e=>{point(e);if(down)emit(px,py,8)};c.onpointerup=c.onpointercancel=()=>down=false;$('#lc').onclick=()=>{a=[];x.clearRect(0,0,c.width,c.height)};
+function frame(){requestAnimationFrame(frame);let d=+$('#ld').value,g=+$('#lg').value/100,b=+$('#lb').value/100,h=+$('#lp').value;x.fillStyle='rgba(5,8,20,.16)';x.fillRect(0,0,c.width,c.height);while(a.length<d)emit(Math.random()*c.width,Math.random()*c.height,1);if(a.length>d*3)a.splice(0,a.length-d*3);for(let p of a){p.u+=(c.width/2-p.x)*g*.00012;p.v+=(c.height/2-p.y)*g*.00012;p.x+=p.u;p.y+=p.v;p.u*=.99;p.v*=.99;p.life--;let col=`hsl(${h+p.h},90%,70%)`;x.strokeStyle=col;x.globalAlpha=Math.max(0,Math.min(1,p.life/40))*b;x.shadowColor=col;x.shadowBlur=15*b;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.u*3,p.y-p.v*3);x.stroke()}x.globalAlpha=1;x.shadowBlur=0;a=a.filter(p=>p.life>0&&p.x>-50&&p.x<c.width+50&&p.y>-50&&p.y<c.height+50)}frame()})();
